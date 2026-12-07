@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SubaruSA — Dev</title>
+<style>
+  :root{
+    --sidebar-bg:#0d1117;
+    --sidebar-border:#1c2230;
+    --accent:#3b63f0;
+    --accent-soft:#e8edfc;
+    --green:#16a34a;
+    --page-bg:#f4f6fb;
+    --card-bg:#ffffff;
+    --card-border:#e5e8f0;
+    --text-dark:#12131a;
+    --text-muted:#6b7280;
+    --text-faint:#9aa0ad;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+    background: var(--page-bg);
+    color: var(--text-dark);
+    display:flex;
+    min-height:100vh;
+  }
+
+  .sidebar{
+    width:260px;
+    flex-shrink:0;
+    background: var(--sidebar-bg);
+    color:#e5e7ef;
+    padding:28px 22px;
+    display:flex;
+    flex-direction:column;
+    position:fixed;
+    top:0; left:0;
+    height:100vh;
+    overflow-y:auto;
+  }
+  .brand{ margin-bottom:32px; }
+  .brand-name{ font-size:20px; font-weight:800; color:#5b82f5; letter-spacing:0.2px; }
+  .brand-tag{ font-size:10px; letter-spacing:1.5px; color:#5c6270; margin-top:4px; text-transform:uppercase; }
+
+  .side-label{
+    font-size:10px; letter-spacing:1.5px; color:#565c6b; text-transform:uppercase; margin-bottom:10px;
+  }
+  .doc-block{ margin-bottom:28px; }
+  .doc-title{ font-size:13px; font-weight:600; color:#f1f2f6; }
+
+  .nav{ display:flex; flex-direction:column; gap:4px; margin-bottom:auto; }
+  .nav-item{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 10px; border-radius:8px;
+    font-size:13px; color:#a7abb8; cursor:pointer;
+    transition: background .15s ease, color .15s ease;
+    user-select:none;
+    text-decoration:none;
+  }
+  .nav-item:hover{ background:#151a24; color:#e2e4ea; }
+  .nav-item.active{ background: var(--accent); color:#fff; }
+  .nav-num{
+    font-size:10px; width:20px; height:20px; border-radius:5px;
+    display:flex; align-items:center; justify-content:center;
+    background:#1a2030; color:#8b93a8; flex-shrink:0;
+  }
+  .nav-item.active .nav-num{ background:rgba(255,255,255,.25); color:#fff; }
+
+  .sidebar-footer{
+    border-top:1px solid var(--sidebar-border);
+    padding-top:18px; margin-top:18px;
+    font-size:12px; color:#8b93a8;
+  }
+  .sidebar-footer .row{ margin-bottom:14px; }
+  .sidebar-footer .label{ color:#565c6b; font-size:10px; text-transform:uppercase; letter-spacing:1px; margin-bottom:3px;}
+  .sidebar-footer .value{ color:#e2e4ea; font-weight:600; }
+
+  .main{ flex:1; margin-left:260px; padding:56px 64px; max-width:1100px; }
+  .section{ display:block; scroll-margin-top:40px; padding-bottom:60px; }
+  .section + .section{ border-top:1px solid var(--card-border); padding-top:56px; }
+
+  .back-link{
+    position:fixed; top:20px; right:24px; z-index:1000;
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:13px; font-weight:700; color:#fff;
+    background: var(--accent);
+    padding:9px 16px; border-radius:999px;
+    text-decoration:none;
+    box-shadow:0 4px 14px rgba(59,99,240,0.35);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .back-link:hover{ background:#2d4fd1; transform:translateY(-1px); }
+
+  .badge{
+    display:inline-flex; align-items:center; gap:8px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size:12px; font-weight:600; letter-spacing:.3px;
+    padding:6px 14px; border-radius:999px; margin-bottom:20px;
+  }
+  .badge-dot{ width:6px; height:6px; border-radius:50%; background: var(--accent); }
+
+  h1{ font-size:42px; font-weight:800; line-height:1.1; letter-spacing:-1px; margin-bottom:20px;}
+  .lede{ font-size:15px; line-height:1.7; color: var(--text-muted); max-width:760px; margin-bottom:30px; }
+
+  .meta-row{ display:flex; gap:56px; padding-top:24px; border-top:1px solid var(--card-border); margin-bottom:44px; flex-wrap:wrap;}
+  .meta-item .label{ font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--text-faint); margin-bottom:6px;}
+  .meta-item .value{ font-size:15px; font-weight:700; }
+  .meta-item .value.link{ color: var(--accent); }
+
+  .eyebrow{ font-size:12px; font-weight:700; letter-spacing:1px; color: var(--accent); text-transform:uppercase; margin-bottom:8px;}
+  h2{ font-size:26px; font-weight:800; margin-bottom:24px; letter-spacing:-.3px;}
+
+  .stat-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-bottom:56px; }
+  .stat-card{ background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:22px 24px; }
+  .stat-card .stat-label{ font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--text-faint); margin-bottom:10px;}
+  .stat-card .stat-num{ font-size:34px; font-weight:800; margin-bottom:6px; }
+  .stat-card .stat-num.blue{ color: var(--accent); }
+  .stat-card .stat-num.green{ color: var(--green); }
+  .stat-card .stat-sub{ font-size:13px; color: var(--text-muted); }
+  .stat-card ul.stat-sub{ margin:0; padding-left:16px; line-height:1.45; }
+  .stat-card ul.stat-sub li{ margin-bottom:6px; }
+  .stat-card ul.stat-sub li:last-child{ margin-bottom:0; }
+
+  .timeline{ position:relative; padding-left:44px; }
+  .timeline::before{
+    content:''; position:absolute; left:15px; top:14px; bottom:14px; width:2px; background:var(--card-border);
+  }
+  .t-step{ position:relative; margin-bottom:26px; }
+  .t-num{
+    position:absolute; left:-44px; top:0; width:32px; height:32px; border-radius:50%;
+    background:#fff; border:2px solid var(--accent); color:var(--accent);
+    font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center;
+  }
+  .t-num.num-done{ border-color:#16a34a; color:#16a34a; }
+  .t-num.num-scheduled{ border-color:#e2a300; color:#e2a300; }
+  .t-card{ background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:22px 24px; }
+  .t-card-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px; }
+  .t-card-head h3{ font-size:16px; font-weight:700; }
+  .t-week-tag{ font-size:11px; color:var(--text-faint); background:#f1f2f6; padding:3px 10px; border-radius:6px; font-weight:600; }
+  .t-week-tag.tag-done{ background:#e7f7ec; color:#16a34a; }
+  .t-week-tag.tag-scheduled{ background:#fff4e0; color:#b06b00; }
+  .chips{ display:flex; flex-wrap:wrap; gap:10px; }
+  .chip{ font-size:13px; background:#f6f7fb; border:1px solid var(--card-border); border-left:3px solid var(--card-border); padding:8px 14px; border-radius:8px; color:var(--text-dark); }
+  .chip.chip-done{ border-left-color:#16a34a; }
+  .chip.chip-scheduled{ border-left-color:#e2a300; }
+
+  .task{ background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:26px 28px; margin-bottom:20px; }
+  .task-head{ display:flex; align-items:center; gap:12px; margin-bottom:6px; flex-wrap:wrap; }
+  .task-num{ width:26px; height:26px; border-radius:7px; background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .task-head h3{ font-size:17px; font-weight:700; }
+  .status-pill{ font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; margin-left:auto; }
+  .status-done{ background:#e7f7ec; color:#16a34a; }
+  .status-progress{ background:#fff4e0; color:#b06b00; }
+  .task-body{ font-size:13.5px; color:var(--text-muted); line-height:1.6; margin-top:10px; padding-left:38px; }
+
+  table{ width:100%; border-collapse:collapse; margin-top:12px; font-size:13px; }
+  th{ text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--text-faint); padding:8px 10px; border-bottom:1px solid var(--card-border); }
+  td{ padding:8px 10px; border-bottom:1px solid #f0f1f5; }
+  tr:last-child td{ border-bottom:none; }
+  .mono{ font-variant-numeric: tabular-nums; color:var(--text-dark); font-weight:600;}
+  .subhead{ font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.6px; color:var(--text-faint); margin:18px 0 6px 38px; }
+
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px 24px; margin-left:38px; margin-top:6px;}
+  .form-row{ display:flex; justify-content:space-between; font-size:13.5px; padding:6px 0; border-bottom:1px dashed #eef0f4; }
+  .form-row .n{ color:var(--text-dark); }
+  .form-row .v{ font-weight:700; color:var(--accent); }
+  .flag{ font-size:12px; color:#b06b00; font-weight:600; margin-left:38px; margin-top:4px;}
+
+  .api-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:14px 0 8px 38px; }
+  .api-box{ background:#f6f7fb; border-radius:10px; padding:14px 16px; }
+  .api-box .k{ font-size:10px; text-transform:uppercase; color:var(--text-faint); letter-spacing:.5px; margin-bottom:4px;}
+  .api-box .v{ font-size:20px; font-weight:800; }
+
+  .issue{ background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:26px 28px; margin-bottom:20px; }
+  .issue-head{ display:flex; align-items:center; gap:12px; margin-bottom:6px; flex-wrap:wrap; }
+  .issue-icon{ width:26px; height:26px; border-radius:7px; background:#fdecec; color:#dc2626; font-size:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-weight:800;}
+  .issue-head h3{ font-size:17px; font-weight:700; }
+  .issue-label{ font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; margin-left:auto; background:#e7f7ec; color:#16a34a; }
+  .issue-block{ margin-left:38px; margin-top:14px; }
+  .issue-block .k{ font-size:10px; text-transform:uppercase; letter-spacing:.6px; color:var(--text-faint); margin-bottom:4px; font-weight:700; }
+  .issue-block p{ font-size:13.5px; color:var(--text-dark); line-height:1.6; margin-bottom:16px; }
+  .log-box{
+    background:#0d1117; color:#c9d1d9; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size:11.5px; line-height:1.7; border-radius:10px; padding:16px 18px; overflow-x:auto; white-space:pre;
+    margin-bottom:6px;
+  }
+  .log-ok{ color:#3fb950; }
+  .log-note{ font-size:12px; color:var(--text-faint); margin-top:6px;}
+
+  .plugin-dropdown{ margin-left:38px; margin-top:14px; }
+  .plugin-dropdown summary{
+    cursor:pointer; font-size:13px; font-weight:700; color: var(--accent);
+    list-style:none; display:flex; align-items:center; gap:6px; padding:2px 0;
+    user-select:none;
+  }
+  .plugin-dropdown summary::-webkit-details-marker{ display:none; }
+  .plugin-dropdown summary::before{
+    content:'▸'; font-size:11px; transition: transform .15s ease; display:inline-block;
+  }
+  .plugin-dropdown[open] summary::before{ transform: rotate(90deg); }
+  .plugin-dropdown table{ width:100%; margin-top:10px; background:#f6f7fb; border-radius:10px; padding:4px 6px; }
+  .plugin-dropdown th, .plugin-dropdown td{ padding:8px 14px; }
+
+  .empty-state{
+    background:var(--card-bg); border:1px dashed var(--card-border); border-radius:14px;
+    padding:36px 28px; text-align:center; color:var(--text-faint); font-size:13.5px;
+  }
+
+  .tbc{ background:#fff4e0; color:#b06b00; font-weight:700; padding:1px 6px; border-radius:4px; }
+
+  .archive-list{ display:flex; flex-direction:column; gap:12px; }
+  .archive-item{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:12px;
+    padding:16px 20px; text-decoration:none; color:var(--text-dark); transition: border-color .15s ease;
+  }
+  .archive-item:hover{ border-color: var(--accent); }
+  .archive-item .a-title{ font-size:14px; font-weight:700; margin-bottom:3px; }
+  .archive-item .a-meta{ font-size:12px; color:var(--text-faint); }
+  .archive-item .a-arrow{ font-size:14px; color:var(--accent); font-weight:700; flex-shrink:0; }
+  .archive-item.is-collapsed{ display:none; }
+  .archive-toggle{
+    margin-top:16px; width:100%; padding:14px 22px; border-radius:12px;
+    border:1px dashed var(--card-border); background:transparent; cursor:pointer;
+    font:inherit; font-size:13px; font-weight:700; color:var(--accent);
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .archive-toggle:hover{ border-color:var(--accent); background:var(--accent-soft); }
+
+  @media(max-width:900px){
+    body{flex-direction:column;}
+    .sidebar{position:relative; width:100%; height:auto;}
+    .main{margin-left:0; padding:32px 24px; height:auto; overflow-y:visible;}
+    .stat-cards{grid-template-columns:1fr;}
+    .meta-row{gap:28px;}
+    .api-grid{grid-template-columns:repeat(2,1fr);}
+    .form-grid{grid-template-columns:1fr;}
+    .back-link{top:14px; right:14px; padding:7px 13px; font-size:12px;}
+  }
+
+  @media(max-width:600px){
+    .main{padding:24px 18px;}
+    h1{font-size:30px; letter-spacing:-.5px;}
+    h2{font-size:21px;}
+    .lede{font-size:14px;}
+    .badge{font-size:11px; padding:5px 12px;}
+    .meta-row{gap:20px 32px;}
+    .stat-card{padding:18px 18px;}
+    .stat-card .stat-num{font-size:28px;}
+
+    .timeline{padding-left:34px;}
+    .timeline::before{left:11px;}
+    .t-num{left:-34px; width:26px; height:26px; font-size:12px;}
+    .t-card{padding:18px 16px;}
+    .t-card-head h3{font-size:15px;}
+    .chip{font-size:12.5px; padding:8px 12px;}
+
+    .task{padding:20px 18px;}
+    .task-head h3{font-size:15.5px;}
+    .task-body{padding-left:0; margin-top:12px;}
+    .subhead{margin-left:0;}
+    .form-grid{margin-left:0;}
+    .api-grid{grid-template-columns:1fr 1fr; margin-left:0;}
+    .flag{margin-left:0;}
+    .plugin-dropdown{margin-left:0;}
+
+    .issue{padding:20px 18px;}
+    .issue-head h3{font-size:15.5px;}
+    .issue-block{margin-left:0;}
+    .log-box{font-size:10.5px; padding:12px 14px;}
+
+    table{font-size:12px;}
+    th, td{padding:7px 8px;}
+
+    .archive-item{flex-direction:column; align-items:flex-start; gap:6px;}
+  }
+</style>
+</head>
+<body>
+
+  <a href="index.html" class="back-link">← Back to current report</a>
+
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-name">Algorithm</div>
+      <div class="brand-tag">Turn potential into performance</div>
+    </div>
+
+    <div class="side-label">Document</div>
+    <div class="doc-block">
+      <div class="doc-title">SubaruSA — Dev</div>
+    </div>
+
+    <div class="side-label">Sections</div>
+    <div class="nav">
+      <a class="nav-item active" href="#overview" data-section="overview"><span class="nav-num">01</span> Overview</a>
+      <a class="nav-item" href="#breakdown" data-section="breakdown"><span class="nav-num">02</span> Weekly breakdown</a>
+      <a class="nav-item" href="#details" data-section="details"><span class="nav-num">03</span> Task details</a>
+      <a class="nav-item" href="#issues" data-section="issues"><span class="nav-num">04</span> Issues & fixes</a>
+      <a class="nav-item" href="#previous" data-section="previous"><span class="nav-num">05</span> Previous audits</a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="row"><div class="label">Reported by</div><div class="value">Algorithm</div></div>
+      <div class="row"><div class="label">Report date</div><div class="value">09 November 2026 – 13 November 2026</div></div>
+      <div class="row"><div class="label">Reference</div><div class="value">SUBARUSA20</div></div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- SECTION 1 -->
+    <div class="section" id="overview">
+      <div class="badge"><span class="badge-dot"></span>Weekly Task Report · Subaru</div>
+      <h1>SubaruSA — Dev</h1>
+      <p class="lede">
+        This week, following the client's request for more vehicle information on Pre-Owned leads, the stock ID, colour,
+        price and other key vehicle details were added to the Pre-Owned lead form, as the CMS does not accept links — so
+        dealers now receive the vehicle details with each lead. The West Rand and Centurion form recipients were also
+        updated. Robin's corrected Outback exterior images were uploaded to the product page on staging, following the
+        client's feedback that the Outback looked matte, and work is now underway on the 360° interior view and the new
+        Outback video. The first of two November CRO rounds was completed, looking into the pre-owned market, and the
+        first November maintenance run was completed. Work continues on the MY26 Outback product page, the forms
+        register change alerts, the priority article image fixes, the technical SEO fixes and the article consistency
+        fixes. The second CRO round and the second maintenance run, including form email testing, follow later this
+        month.
+      </p>
+
+      <div class="meta-row">
+        <div class="meta-item"><div class="label">Reported by</div><div class="value">Algorithm</div></div>
+        <div class="meta-item"><div class="label">Report date</div><div class="value">09 November 2026 – 13 November 2026</div></div>
+        <div class="meta-item"><div class="label">Reference</div><div class="value">SUBARUSA20</div></div>
+        <div class="meta-item"><div class="label">Department</div><div class="value link">Dev</div></div>
+      </div>
+
+      <div class="eyebrow">Section 01 · This week</div>
+      <h2>Where things stand</h2>
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="stat-label">Tasks completed</div>
+          <div class="stat-num blue">5</div>
+          <ul class="stat-sub">
+            <li>Pre-Owned lead form — vehicle details added for dealers</li>
+            <li>West Rand &amp; Centurion form routing updated</li>
+            <li>Outback exterior images updated (on staging)</li>
+            <li>CRO round 1 of 2 (November)</li>
+            <li>November maintenance 1/2</li>
+          </ul>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tasks still working on</div>
+          <div class="stat-num green">6</div>
+          <ul class="stat-sub">
+            <li>Outback 360° interior view &amp; video</li>
+            <li>MY26 Outback product page (testing on desktop &amp; mobile)</li>
+            <li>Forms register change alerts</li>
+            <li>Priority article image fixes</li>
+            <li>Technical SEO fixes</li>
+            <li>Website article consistency fixes</li>
+          </ul>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Scheduled ahead</div>
+          <div class="stat-num blue">3</div>
+          <ul class="stat-sub">
+            <li>CRO round 2 of 2 (later in November)</li>
+            <li>November maintenance 2/2 with form email testing</li>
+            <li>Website refresh (January 2027)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section" id="breakdown">
+      <div class="eyebrow">Section 02 · Progress</div>
+      <h2>Weekly breakdown</h2>
+
+      <div class="timeline">
+        <div class="t-step">
+          <div class="t-num num-done">1</div>
+          <div class="t-card">
+            <div class="t-card-head"><h3>Completed This Week</h3><span class="t-week-tag tag-done">Done</span></div>
+            <div class="chips">
+              <div class="chip chip-done">Pre-Owned lead form — vehicle details (stock ID, colour, price and more) now sent to dealers with each lead, tested</div>
+              <div class="chip chip-done">Form routing — West Rand Service Booking and Centurion Pre-Owned recipients updated</div>
+              <div class="chip chip-done">Outback exterior images — Robin's corrected images uploaded to the product page on staging</div>
+              <div class="chip chip-done">Subaru CRO — round 1 of 2 for November completed</div>
+              <div class="chip chip-done">Subaru Maintenance :: Web Dev 1/2 (November) — completed</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="t-step">
+          <div class="t-num num-scheduled">2</div>
+          <div class="t-card">
+            <div class="t-card-head"><h3>In Progress</h3><span class="t-week-tag tag-scheduled">Scheduled</span></div>
+            <div class="chips">
+              <div class="chip chip-scheduled">Outback — 360° interior view &amp; new Outback video</div>
+              <div class="chip chip-scheduled">Outback — MY26 product page — changes and copy updates done, testing on desktop and mobile</div>
+              <div class="chip chip-scheduled">Forms register change alert automation</div>
+              <div class="chip chip-scheduled">Priority article image fixes</div>
+              <div class="chip chip-scheduled">Technical SEO fixes (development)</div>
+              <div class="chip chip-scheduled">Website article consistency fixes</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="t-step">
+          <div class="t-num num-scheduled">3</div>
+          <div class="t-card">
+            <div class="t-card-head"><h3>Tasks Still to Come</h3><span class="t-week-tag tag-scheduled">Scheduled</span></div>
+            <div class="chips">
+              <div class="chip chip-scheduled">Subaru CRO — round 2 of 2, later in November</div>
+              <div class="chip chip-scheduled">Subaru Maintenance :: Web Dev 2/2 (November) with form email testing — date to be shared in advance</div>
+              <div class="chip chip-scheduled">Website refresh — planned for January 2027</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section" id="details">
+      <div class="eyebrow">Section 03 · Detail</div>
+      <h2>Task details</h2>
+
+      <!-- TASK 1 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">1</div>
+          <h3>Pre-Owned Lead Form — Vehicle Details Added</h3>
+          <span class="status-pill status-done">Done</span>
+        </div>
+        <div class="task-body">Following the rebuild of the Pre-Owned lead form, the client asked for more information on the vehicle to be sent to the dealers with each lead. The CMS does not accept links in the lead, so a link to the vehicle on its own was not an option.<br><br>Added the key vehicle details to the Pre-Owned lead instead — including the stock ID, colour and price — so the dealers receive the information they need on the vehicle the customer is interested in. The form has been tested and is working.</div>
+      </div>
+
+      <!-- TASK 2 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">2</div>
+          <h3>Form Routing — West Rand &amp; Centurion Recipients Updated</h3>
+          <span class="status-pill status-done">Done</span>
+        </div>
+        <div class="task-body">Following last week's routing changes, two recipients were awaiting the client's confirmation: the West Rand Service Booking recipient, and who should receive Centurion Pre-Owned leads.<br><br>With the recipients confirmed, the routing has been updated on both forms.<br><br><a href="https://docs.google.com/spreadsheets/d/1SoRUQh1nnOyq1quMQ0XDzVB-afxlhkWNn2Pb8fcvV1I/edit" target="_blank" style="color:var(--accent); font-weight:600;">Master Forms Sheet</a></div>
+      </div>
+
+      <!-- TASK 3 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">3</div>
+          <h3>Outback Exterior Images — Updated</h3>
+          <span class="status-pill status-done">On staging</span>
+        </div>
+        <div class="task-body">The client mentioned the Outback looked matte on the product page. Robin corrected the exterior images, and the existing images were to be replaced with the updated versions.<br><br>Uploaded Robin's corrected Outback exterior images to the product page on staging.<br><br><strong>Next steps:</strong> please have a look on staging and let us know if anything still looks off. Work is now underway on the 360° interior view and the new Outback video.<br><br><a href="https://www.subaru.co.za/outback-staging/" target="_blank" style="color:var(--accent); font-weight:600;">Outback staging link</a></div>
+      </div>
+
+      <!-- TASK 4 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">4</div>
+          <h3>Subaru CRO — Round 1 of 2 (November)</h3>
+          <span class="status-pill status-done">Done</span>
+        </div>
+        <div class="task-body">The monthly conversion rate optimisation (CRO) work on the Subaru website.<br><br>Completed the first round of CRO for November. This round ties into the pre-owned vehicle offering, investigating whether there is value in actively marketing to the pre-owned market.<br><br><strong>Next steps:</strong> the second round is scheduled for later in the month. The findings will be shared once both rounds are complete, with a presentation being prepared.</div>
+      </div>
+
+      <!-- TASK 5 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">5</div>
+          <h3>Subaru Maintenance :: Web Dev 1/2 (November)</h3>
+          <span class="status-pill status-done">Done</span>
+        </div>
+        <div class="task-body">The first of the two routine November maintenance runs.<br><br>Completed the first round of maintenance checks from the standard web maintenance checklist — core, plugin and theme updates, backups, and code and API checks.<br><br><a href="https://ashlinsami.github.io/web-maintenance-checklist/" target="_blank" style="color:var(--accent); font-weight:600;">Web maintenance checklist</a></div>
+      </div>
+
+      <!-- TASK 6 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">6</div>
+          <h3>Outback — 360° Interior View &amp; Video</h3>
+          <span class="status-pill status-progress">In progress</span>
+        </div>
+        <div class="task-body">With the corrected exterior images on staging, work is now underway on the 360° interior view and the new Outback video for the product page.<br><br><a href="https://www.subaru.co.za/outback-staging/" target="_blank" style="color:var(--accent); font-weight:600;">Outback staging link</a></div>
+      </div>
+
+      <!-- TASK 7 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">7</div>
+          <h3>Outback — MY26 Product Page Build</h3>
+          <span class="status-pill status-progress">In progress</span>
+        </div>
+        <div class="task-body">The MY26 Outback product page has been built to the approved design and supplied assets, covering the product page, the approved pop-ups and second banner, brochure integration, the interior view, and form routing matching the existing Outback page. Robin's corrected exterior images are now on staging. The changes and copy updates have been worked on, and the page is now being tested on desktop and mobile before it is finalised.</div>
+      </div>
+
+      <!-- TASK 8 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">8</div>
+          <h3>Forms Register Change Alert Automation</h3>
+          <span class="status-pill status-progress">In progress</span>
+        </div>
+        <div class="task-body">With the confirmed routing changes from the Master Forms Sheet now applied to the live forms, the remaining work is the automated change alerts, so the team is notified whenever the register is updated and any required website changes can be actioned. Access to the register will also be confirmed for everyone who needs it.<br><br><a href="https://docs.google.com/spreadsheets/d/1SoRUQh1nnOyq1quMQ0XDzVB-afxlhkWNn2Pb8fcvV1I/edit" target="_blank" style="color:var(--accent); font-weight:600;">Master Forms Sheet</a></div>
+      </div>
+
+      <!-- TASK 9 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">9</div>
+          <h3>Priority Article Image Fixes</h3>
+          <span class="status-pill status-progress">In progress</span>
+        </div>
+        <div class="task-body">Fix missing images, duplicate images and image inconsistencies on the priority article pages, including the Outback, Forester, Crosstrek and SUV guide articles.</div>
+      </div>
+
+      <!-- TASK 10 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">10</div>
+          <h3>Technical SEO Fixes — Development</h3>
+          <span class="status-pill status-progress">In progress</span>
+        </div>
+        <div class="task-body">Implement the development-side fixes from the technical SEO audit: broken pages and missing media, orphan pages, missing H1 tags requiring template changes, and HTTP pages serving forms. SEO is handling the sitemap and heading changes separately.</div>
+      </div>
+
+      <!-- TASK 11 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">11</div>
+          <h3>Website Article Consistency Fixes</h3>
+          <span class="status-pill status-progress">In progress</span>
+        </div>
+        <div class="task-body">Review articles across the website and correct missing or duplicate images and other visible inconsistencies, flagging anything that needs SEO or content input.</div>
+      </div>
+
+      <!-- TASK 12 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">12</div>
+          <h3>Subaru CRO — Round 2 of 2 (November)</h3>
+          <span class="status-pill status-progress">Scheduled</span>
+        </div>
+        <div class="task-body">The second round of CRO for November, scheduled for later in the month. Findings from both rounds will be shared once complete.</div>
+      </div>
+
+      <!-- TASK 13 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">13</div>
+          <h3>Subaru Maintenance :: Web Dev 2/2 (November)</h3>
+          <span class="status-pill status-progress">Scheduled</span>
+        </div>
+        <div class="task-body">The second November maintenance run, later this month. Form email testing is carried out as part of this run — a day will be agreed and shared in advance, so the client and team can prepare.</div>
+      </div>
+
+      <!-- TASK 14 -->
+      <div class="task">
+        <div class="task-head">
+          <div class="task-num">14</div>
+          <h3>Website refresh</h3>
+          <span class="status-pill status-progress">Planned</span>
+        </div>
+        <div class="task-body">Long-term project planned for January 2027.</div>
+      </div>
+
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section" id="issues">
+      <div class="eyebrow">Section 04 · Quality assurance</div>
+      <h2>Issues found &amp; fixes</h2>
+
+      <div class="issue">
+        <div class="issue-head">
+          <div class="issue-icon">!</div>
+          <h3>Form recipients awaiting confirmation</h3>
+          <span class="issue-label">Resolved</span>
+        </div>
+        <div class="issue-block">
+          <div class="k">What we found</div>
+          <p>The West Rand Service Booking recipient was marked as both "Remove" and "Add" in the Master Forms Sheet,
+          and no replacement recipient had been given for Centurion Pre-Owned leads.</p>
+
+          <div class="k">Fix</div>
+          <p>With the recipients confirmed, the routing on both forms has been updated.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5 -->
+    <div class="section" id="previous">
+      <div class="eyebrow">Section 05 · Archive</div>
+      <h2>Previous audits</h2>
+
+      <div class="archive-list">
+        <a class="archive-item" href="archive-2026-11-02-2026-11-06.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 02 November 2026 – 06 November 2026</div>
+            <div class="a-meta">Reference SUBARUSA19 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-10-26-2026-10-30.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 26 October 2026 – 30 October 2026</div>
+            <div class="a-meta">Reference SUBARUSA18 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-10-19-2026-10-23.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 19 October 2026 – 23 October 2026</div>
+            <div class="a-meta">Reference SUBARUSA17 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-10-12-2026-10-16.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 12 October 2026 – 16 October 2026</div>
+            <div class="a-meta">Reference SUBARUSA16 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-10-05-2026-10-09.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 05 October 2026 – 09 October 2026</div>
+            <div class="a-meta">Reference SUBARUSA15 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-09-28-2026-10-02.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 28 September 2026 – 02 October 2026</div>
+            <div class="a-meta">Reference SUBARUSA14 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-09-21-2026-09-25.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 21 September 2026 – 25 September 2026</div>
+            <div class="a-meta">Reference SUBARUSA13 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-09-14-2026-09-18.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 14 September 2026 – 18 September 2026</div>
+            <div class="a-meta">Reference SUBARUSA12 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-09-07-2026-09-11.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 07 September 2026 – 11 September 2026</div>
+            <div class="a-meta">Reference SUBARUSA11 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-08-31-2026-09-04.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 31 August 2026 – 04 September 2026</div>
+            <div class="a-meta">Reference SUBARUSA10 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-08-24-2026-08-28.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 24 August 2026 – 28 August 2026</div>
+            <div class="a-meta">Reference SUBARUSA9 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-08-17-2026-08-21.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 17 August 2026 – 21 August 2026</div>
+            <div class="a-meta">Reference SUBARUSA8 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-08-10-2026-08-14.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 10 August 2026 – 14 August 2026</div>
+            <div class="a-meta">Reference SUBARUSA7 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-08-03-2026-08-07.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 03 August 2026 – 07 August 2026</div>
+            <div class="a-meta">Reference SUBARUSA6 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-07-27-2026-07-31.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 27 July 2026 – 31 July 2026</div>
+            <div class="a-meta">Reference SUBARUSA5 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-07-20-2026-07-24.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 20 July 2026 – 24 July 2026</div>
+            <div class="a-meta">Reference SUBARUSA4 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-07-13-2026-07-17.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 13 July 2026 – 17 July 2026</div>
+            <div class="a-meta">Reference SUBARUSA3 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-07-06-2026-07-10.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 06 July 2026 – 10 July 2026</div>
+            <div class="a-meta">Reference SUBARUSA2 · Full report, task details &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+        <a class="archive-item" href="archive-2026-06-29-2026-07-03.html" target="_blank">
+          <div>
+            <div class="a-title">SubaruSA — Dev: 29 June 2026 – 03 July 2026</div>
+            <div class="a-meta">Reference SUBARUSA1 · Full report, task details, plugin audit, API check &amp; issues log</div>
+          </div>
+          <div class="a-arrow">View →</div>
+        </a>
+      </div>
+      <button type="button" class="archive-toggle" hidden></button>
+    </div>
+
+  </div>
+
+<script>
+  (function(){
+    const SHOW = 3;
+    const items = document.querySelectorAll('.archive-list .archive-item');
+    const btn = document.querySelector('.archive-toggle');
+    if(!btn || items.length <= SHOW) return;
+    let expanded = false;
+    function render(){
+      items.forEach((el, i) => el.classList.toggle('is-collapsed', !expanded && i >= SHOW));
+      btn.textContent = expanded ? 'Show fewer ↑' : `View all previous reports (${items.length - SHOW} more) ↓`;
+      btn.setAttribute('aria-expanded', expanded);
+    }
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      expanded = !expanded;
+      render();
+      if(!expanded) document.getElementById('previous').scrollIntoView({block:'start'});
+    });
+    render();
+  })();
+
+  const navItems = document.querySelectorAll('.nav-item');
+  const sections = document.querySelectorAll('.section');
+
+  navItems.forEach(item=>{
+    item.addEventListener('click', ()=>{
+      navItems.forEach(i=>i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  const MARKER = 120;
+
+  function updateActiveSection(){
+    let currentId = sections[0].id;
+    sections.forEach(section=>{
+      const rect = section.getBoundingClientRect();
+      if(rect.top - MARKER <= 0){
+        currentId = section.id;
+      }
+    });
+    navItems.forEach(i=>{
+      i.classList.toggle('active', i.dataset.section === currentId);
+    });
+  }
+
+  let ticking = false;
+  window.addEventListener('scroll', ()=>{
+    if(!ticking){
+      window.requestAnimationFrame(()=>{
+        updateActiveSection();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+
+  updateActiveSection();
+</script>
+
+</body>
+</html>
